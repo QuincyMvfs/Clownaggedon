@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "ClownaggedonCharacter.h"
+
+#include "ClownaggedonPlayerController.h"
 #include "ClownaggedonProjectile.h"
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -37,6 +39,19 @@ AClownaggedonCharacter::AClownaggedonCharacter()
 
 }
 
+void AClownaggedonCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	
+	if (NewController != nullptr)
+	{
+		ClownaggedonPlayerController = Cast<AClownaggedonPlayerController>(NewController);
+		ClownaggedonPlayerController->OnLookEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Look);
+		ClownaggedonPlayerController->OnMoveEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Move);
+		ClownaggedonPlayerController->OnJumpEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::ToggleJump);
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////// Input
 
 void AClownaggedonCharacter::NotifyControllerChanged()
@@ -53,26 +68,26 @@ void AClownaggedonCharacter::NotifyControllerChanged()
 	}
 }
 
-void AClownaggedonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
-{	
-	// Set up action bindings
-	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
-	{
-		// Jumping
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
-
-		// Moving
-		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AClownaggedonCharacter::Move);
-
-		// Looking
-		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AClownaggedonCharacter::Look);
-	}
-	else
-	{
-		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
-	}
-}
+// void AClownaggedonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+// {	
+// 	// Set up action bindings
+// 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+// 	{
+// 		// Jumping
+// 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
+// 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
+//
+// 		// Moving
+// 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AClownaggedonCharacter::Move);
+//
+// 		// Looking
+// 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AClownaggedonCharacter::Look);
+// 	}
+// 	else
+// 	{
+// 		UE_LOG(LogTemplateCharacter, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+// 	}
+// }
 
 
 void AClownaggedonCharacter::Move(const FInputActionValue& Value)
@@ -98,5 +113,17 @@ void AClownaggedonCharacter::Look(const FInputActionValue& Value)
 		// add yaw and pitch input to controller
 		AddControllerYawInput(LookAxisVector.X);
 		AddControllerPitchInput(LookAxisVector.Y);
+	}
+}
+
+void AClownaggedonCharacter::ToggleJump(int8 Value)
+{
+	if (Value == 0)
+	{
+		ACharacter::StopJumping();
+	}
+	else if (Value == 1)
+	{
+		ACharacter::Jump();
 	}
 }

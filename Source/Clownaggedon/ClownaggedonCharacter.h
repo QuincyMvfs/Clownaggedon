@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 #include "ClownaggedonCharacter.generated.h"
 
+class AClownaggedonPlayerController;
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
@@ -47,18 +48,25 @@ class AClownaggedonCharacter : public ACharacter
 	
 public:
 	AClownaggedonCharacter();
-
-protected:
+	
+	UFUNCTION()
+	virtual void PossessedBy(AController* NewController) override;
+	
 	/** Called for movement input */
+	UFUNCTION()
 	void Move(const FInputActionValue& Value);
 
 	/** Called for looking input */
+	UFUNCTION()
 	void Look(const FInputActionValue& Value);
+	
+	UFUNCTION()
+	void ToggleJump(int8 Value);
 
+	virtual void NotifyControllerChanged() override;
 protected:
 	// APawn interface
-	virtual void NotifyControllerChanged() override;
-	virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
+	//virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
 	// End of APawn interface
 
 public:
@@ -67,5 +75,8 @@ public:
 	/** Returns FirstPersonCameraComponent subobject **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 
+protected:
+	UPROPERTY()
+	AClownaggedonPlayerController* ClownaggedonPlayerController;
 };
 
