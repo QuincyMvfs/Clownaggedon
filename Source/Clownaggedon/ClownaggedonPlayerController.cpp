@@ -4,7 +4,10 @@
 #include "ClownaggedonPlayerController.h"
 
 #include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
 #include "GameFramework/Character.h"
+
+class UEnhancedInputLocalPlayerSubsystem;
 
 AClownaggedonPlayerController::AClownaggedonPlayerController()
 {
@@ -16,10 +19,27 @@ void AClownaggedonPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeP
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 }
 
-void AClownaggedonPlayerController::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void AClownaggedonPlayerController::BeginPlay()
 {
+	Super::BeginPlay();
+	
+
+	UE_LOG(LogTemp, Warning, TEXT("hello??"));
+
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(this->GetLocalPlayer()))
+	{
+		Subsystem->AddMappingContext(DefaultMappingContext, 0);
+	}
+	
+	SetupInputComponent();
+}
+
+void AClownaggedonPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	
 	// Set up action bindings
-	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
 	{
 		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AClownaggedonPlayerController::Move);
@@ -37,6 +57,7 @@ void AClownaggedonPlayerController::SetupPlayerInputComponent(UInputComponent* P
 void AClownaggedonPlayerController::Move(const FInputActionValue& Value)
 {
 	OnMoveEvent.Broadcast(Value);
+	UE_LOG(LogTemp, Warning, TEXT("Move"));
 }
 
 void AClownaggedonPlayerController::Look(const FInputActionValue& Value)

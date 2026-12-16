@@ -63,7 +63,7 @@ public:
 	UFUNCTION()
 	void ToggleJump(int8 Value);
 
-	virtual void NotifyControllerChanged() override;
+	// virtual void NotifyControllerChanged() override;
 protected:
 	// APawn interface
 	//virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;

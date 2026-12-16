@@ -38,8 +38,10 @@ public:
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
+	virtual void BeginPlay() override;
+	
 	// Input
-	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent);
+	virtual void SetupInputComponent() override;
 	
 	// MOVEMENT
 	UFUNCTION(BlueprintCallable)

@@ -18,6 +18,33 @@ DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 //////////////////////////////////////////////////////////////////////////
 // AClownaggedonCharacter
 
+void AClownaggedonCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	
+	if (NewController != nullptr)
+	{
+		if (Cast<AClownaggedonPlayerController>(NewController))
+		{
+			ClownaggedonPlayerController = Cast<AClownaggedonPlayerController>(NewController);
+			UE_LOG(LogTemp, Warning, TEXT("Possessed, %s"), *NewController->GetName());
+			
+			ClownaggedonPlayerController->OnLookEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Look);
+			ClownaggedonPlayerController->OnMoveEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Move);
+			ClownaggedonPlayerController->OnJumpEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::ToggleJump);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Not Possessed By NewController, %s"), *NewController->GetName());
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("NULL, %s"), *NewController->GetName());
+	}
+	
+}
+
 AClownaggedonCharacter::AClownaggedonCharacter()
 {
 	// Set size for collision capsule
@@ -39,34 +66,21 @@ AClownaggedonCharacter::AClownaggedonCharacter()
 
 }
 
-void AClownaggedonCharacter::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-	
-	if (NewController != nullptr)
-	{
-		ClownaggedonPlayerController = Cast<AClownaggedonPlayerController>(NewController);
-		ClownaggedonPlayerController->OnLookEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Look);
-		ClownaggedonPlayerController->OnMoveEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::Move);
-		ClownaggedonPlayerController->OnJumpEvent.AddUniqueDynamic(this, &AClownaggedonCharacter::ToggleJump);
-	}
-}
-
 //////////////////////////////////////////////////////////////////////////// Input
 
-void AClownaggedonCharacter::NotifyControllerChanged()
-{
-	Super::NotifyControllerChanged();
-
-	// Add Input Mapping Context
-	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
-	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-		{
-			Subsystem->AddMappingContext(DefaultMappingContext, 0);
-		}
-	}
-}
+// void AClownaggedonCharacter::NotifyControllerChanged()
+// {
+// 	Super::NotifyControllerChanged();
+//
+// 	// Add Input Mapping Context
+// 	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+// 	{
+// 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+// 		{
+// 			Subsystem->AddMappingContext(DefaultMappingContext, 0);
+// 		}
+// 	}
+// }
 
 // void AClownaggedonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 // {	
